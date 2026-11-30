@@ -157,6 +157,10 @@ function finishQuiz() {
   document.getElementById('result-message').textContent = msg;
 
   drawCertificate();
+
+  if (typeof ym === 'function') {
+      ym(114786625, 'reachGoal', 'quiz_finished');
+  }
 }
 
 
