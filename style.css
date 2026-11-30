@@ -1,0 +1,139 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url('image/fon.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* .screen — все экраны скрыты, показываем только активный */
+.screen { display: none; width: 100%; max-width: 700px; }
+.screen.active { display: block; }
+
+.card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+h1 { color: #1e3c72; margin-bottom: 10px; }
+h2 { color: #222; margin: 20px 0; font-size: 22px; line-height: 1.4; }
+.subtitle { color: #666; margin-bottom: 25px; }
+
+label { display: block; margin-top: 15px; font-weight: 600; color: #333; font-size: 14px; }
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: border-color .2s;
+}
+input:focus { outline: none; border-color: #2a5298; }
+
+/* Кнопки вариантов ответа */
+.option-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 14px 18px;
+  margin: 10px 0;
+  background: #f4f6fa;
+  border: 2px solid #e0e5ee;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all .2s;
+}
+.option-btn:hover:not(:disabled) { background: #e6ecf7; border-color: #2a5298; }
+.option-btn:disabled { cursor: not-allowed; opacity: 0.7; }
+.option-btn.correct { background: #d4f4dd; border-color: #28a745; color: #155724; }
+.option-btn.wrong   { background: #fbdada; border-color: #dc3545; color: #721c24; }
+
+/* Основные кнопки */
+.btn-primary, .btn-secondary {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform .1s, background .2s;
+}
+.btn-primary { background: #2a5298; color: #fff; }
+.btn-primary:hover { background: #1e3c72; transform: translateY(-1px); }
+.btn-secondary { background: #e0e5ee; color: #333; margin-top: 10px; }
+.btn-secondary:hover { background: #d0d7e5; }
+
+/* Утилита для скрытия элемента */
+.hidden { display: none !important; }
+
+/* Теоретическая справка */
+.theory {
+  margin-top: 20px;
+  padding: 18px;
+  background: #fff8e1;
+  border-left: 4px solid #ffb300;
+  border-radius: 8px;
+}
+.theory h3 { font-size: 15px; color: #8a6d00; margin-bottom: 8px; }
+.theory p { color: #444; line-height: 1.5; }
+
+/* Прогресс-бар */
+.progress-bar {
+  height: 8px;
+  background: #e0e5ee;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+#progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #2a5298, #4a90e2);
+  transition: width .3s;
+}
+.counter { color: #888; font-size: 14px; margin-bottom: 10px; }
+
+/* Результат */
+.score-circle {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: #2a5298;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  font-weight: bold;
+  margin: 25px auto;
+}
+.error { color: #dc3545; margin-top: 12px; font-size: 14px; }
+#theory-img {
+    display: block;
+    max-width: 100%;
+    max-height: 280px; /* Ограничение по высоте, чтобы не занимала весь экран */
+    margin: 15px auto 0; /* Отступ сверху 15px и выравнивание по центру */
+    border-radius: 10px; /* Скругление углов */
+    object-fit: contain; /* Картинка влезет целиком без обрезки */
+}
+
+    /* На всякий случай, если .hidden в CSS не перебивает display: block */
+    #theory-img.hidden {
+        display: none;
+    }

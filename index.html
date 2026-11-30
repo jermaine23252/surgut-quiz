@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Тест по истории города</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ЭКРАН 1: Форма регистрации -->
+  <div id="screen-start" class="screen active">
+    <div class="card">
+      <h1>Тест по истории города</h1>
+      <p class="subtitle">Заполните данные перед началом</p>
+
+      <label>ФИО *</label>
+      <input type="text" id="input-name" placeholder="Иванов Иван Иванович">
+
+      <label>Класс (если школьник)</label>
+      <input type="text" id="input-class" placeholder="10А">
+
+      <label>Учебное заведение</label>
+      <input type="text" id="input-school" placeholder="Школа №1 / ВУЗ / другое">
+
+      <button id="btn-start" class="btn-primary">Начать тест</button>
+      <p id="error-msg" class="error"></p>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 2: Прохождение теста -->
+  <div id="screen-quiz" class="screen">
+    <div class="card">
+      <div class="progress-bar">
+        <div id="progress-fill"></div>
+      </div>
+      <p id="question-counter" class="counter"></p>
+
+      <h2 id="question-text"></h2>
+      <div id="options-container"></div>
+
+      <div id="theory-block" class="theory hidden">
+        <h3>📖 Теоретическая справка</h3>
+        <p id="theory-text"></p>
+        <img id="theory-img" src="" alt="Иллюстрация к ответу" class="hidden">
+      </div>
+
+      <button id="btn-next" class="btn-primary hidden">Следующий вопрос →</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 3: Результат -->
+  <div id="screen-result" class="screen">
+    <div class="card">
+      <h1>Тест завершён!</h1>
+      <p id="result-name" class="subtitle"></p>
+      <div class="score-circle">
+        <span id="result-score"></span>
+      </div>
+      <p id="result-message"></p>
+
+      <button id="btn-download" class="btn-primary">📄 Скачать грамоту</button>
+      <button id="btn-restart" class="btn-secondary">Пройти заново</button>
+    </div>
+  </div>
+
+  <!-- Невидимый canvas для рисования грамоты -->
+  <canvas id="certificate-canvas" width="1200" height="850" style="display:none;"></canvas>
+
+  <script src="questions.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
