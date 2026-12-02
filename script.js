@@ -177,10 +177,10 @@ function drawCertificate() {
     const H = canvas.height;
 
     const logo = new Image();
-    logo.src = 'image/logo.jpg'; // Поменяй на .jpg, если файл в формате JPG
+    logo.src = 'image/logo.jpeg'; // Убедись, что файл в папке image называется точно так же (.jpeg или .jpg)
 
     function renderAll(hasLogo) {
-        // 1. Благородный светло-голубой фон как в твоём макете
+        // 1. Благородный светло-голубой фон
         const bgGrad = ctx.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 750);
         bgGrad.addColorStop(0, '#f4f9fd');
         bgGrad.addColorStop(0.6, '#e2eef8');
@@ -189,19 +189,19 @@ function drawCertificate() {
         ctx.fillRect(0, 0, W, H);
 
         // 2. Двойная сине-золотая рамка
-        ctx.strokeStyle = '#1b365d'; // Внешняя тёмно-синяя рамка
+        ctx.strokeStyle = '#1b365d';
         ctx.lineWidth = 8;
         ctx.strokeRect(32, 32, W - 64, H - 64);
 
-        ctx.strokeStyle = '#c59b27'; // Средняя золотая линия
+        ctx.strokeStyle = '#c59b27';
         ctx.lineWidth = 2;
         ctx.strokeRect(46, 46, W - 92, H - 92);
 
-        ctx.strokeStyle = '#4a77a8'; // Внутренняя голубая тонкая рамка
+        ctx.strokeStyle = '#4a77a8';
         ctx.lineWidth = 2;
         ctx.strokeRect(54, 54, W - 108, H - 108);
 
-        // 3. Аккуратные угловые акценты в сине-золотом стиле
+        // 3. Угловые акценты в сине-золотом стиле (все 4 угла)
         const corners = [,
             [W - 54, 54, -1, 1],
             [54, H - 54, 1, -1],
@@ -226,7 +226,7 @@ function drawCertificate() {
             ctx.restore();
         });
 
-        // 4. Рисуем эмблему сверху строго по кругу (отрезая белые края по бокам картинки)
+        // 4. Эмблема сверху строго по кругу
         if (hasLogo) {
             const logoRadius = 64;
             const logoX = W / 2;
@@ -238,14 +238,12 @@ function drawCertificate() {
             ctx.closePath();
             ctx.clip();
 
-            // Берём квадратную центральную область с эмблемой из исходного изображения
             const side = Math.min(logo.width, logo.height) * 0.94;
             const sx = (logo.width - side) / 2;
             const sy = (logo.height - side) / 2;
             ctx.drawImage(logo, sx, sy, side, side, logoX - logoRadius, logoY - logoRadius, logoRadius * 2, logoRadius * 2);
             ctx.restore();
 
-            // Тонкая золотая окантовка вокруг эмблемы
             ctx.strokeStyle = '#c59b27';
             ctx.lineWidth = 2.5;
             ctx.beginPath();
@@ -266,7 +264,7 @@ function drawCertificate() {
         ctx.fillText('за успешное прохождение краеведческой интернет-викторины', W / 2, 292);
         ctx.fillText('«Историческая память Сургута»', W / 2, 328);
 
-        // 7. Разделительная линия с золотым ромбиком по центру
+        // 7. Разделительная линия с золотым ромбиком
         ctx.strokeStyle = '#4a6b82';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -285,7 +283,7 @@ function drawCertificate() {
         ctx.closePath();
         ctx.fill();
 
-        // 8. Надпись «Выдана» и ФИО участника
+        // 8. Надпись «Выдана» и ФИО
         ctx.fillStyle = '#333333';
         ctx.font = '24px Georgia, serif';
         ctx.fillText('Выдана', W / 2, 408);
@@ -294,7 +292,7 @@ function drawCertificate() {
         ctx.font = 'bold 46px Georgia, serif';
         ctx.fillText(userData.name, W / 2, 468);
 
-        // 9. Класс и учебное заведение
+        // 9. Класс и школа
         ctx.fillStyle = '#222222';
         ctx.font = '24px Georgia, serif';
         let currentY = 518;
@@ -307,12 +305,12 @@ function drawCertificate() {
             ctx.fillText(`Учебное заведение: ${userData.school}`, W / 2, currentY);
         }
 
-        // 10. Золотой блок результата
+        // 10. Результат
         ctx.fillStyle = '#b8860b';
         ctx.font = 'bold 38px Georgia, serif';
         ctx.fillText(`Результат: ${score} из ${shuffledQuestions.length}`, W / 2, 650);
 
-        // 11. Дата внизу курсивом
+        // 11. Дата
         const date = new Date().toLocaleDateString('ru-RU', {
             day: 'numeric', month: 'long', year: 'numeric'
         });
