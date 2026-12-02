@@ -177,10 +177,10 @@ function drawCertificate() {
     const H = canvas.height;
 
     const logo = new Image();
-    logo.src = 'image/logo.jpeg'; // Убедись, что файл в папке image называется точно так же (.jpeg или .jpg)
+    logo.src = 'image/logo.jpeg';
 
     function renderAll(hasLogo) {
-        // 1. Благородный светло-голубой фон
+        // 1. Светло-голубой градиентный фон
         const bgGrad = ctx.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 750);
         bgGrad.addColorStop(0, '#f4f9fd');
         bgGrad.addColorStop(0.6, '#e2eef8');
@@ -201,16 +201,18 @@ function drawCertificate() {
         ctx.lineWidth = 2;
         ctx.strokeRect(54, 54, W - 108, H - 108);
 
-        // 3. Угловые акценты в сине-золотом стиле (все 4 угла)
-        const corners = [,
-            [W - 54, 54, -1, 1],
-            [54, H - 54, 1, -1],
-            [W - 54, H - 54, -1, -1]
+        // 3. Угловые декоративные акценты
+        const corners = [
+            { cx: 54, cy: 54, dx: 1, dy: 1 },
+            { cx: W - 54, cy: 54, dx: -1, dy: 1 },
+            { cx: 54, cy: H - 54, dx: 1, dy: -1 },
+            { cx: W - 54, cy: H - 54, dx: -1, dy: -1 }
         ];
-        corners.forEach(([cx, cy, dx, dy]) => {
+
+        corners.forEach(item => {
             ctx.save();
-            ctx.translate(cx, cy);
-            ctx.scale(dx, dy);
+            ctx.translate(item.cx, item.cy);
+            ctx.scale(item.dx, item.dy);
 
             ctx.strokeStyle = '#1b365d';
             ctx.lineWidth = 3;
@@ -226,7 +228,7 @@ function drawCertificate() {
             ctx.restore();
         });
 
-        // 4. Эмблема сверху строго по кругу
+        // 4. Эмблема сверху в круглой золотой рамке
         if (hasLogo) {
             const logoRadius = 64;
             const logoX = W / 2;
@@ -264,7 +266,7 @@ function drawCertificate() {
         ctx.fillText('за успешное прохождение краеведческой интернет-викторины', W / 2, 292);
         ctx.fillText('«Историческая память Сургута»', W / 2, 328);
 
-        // 7. Разделительная линия с золотым ромбиком
+        // 7. Линия с ромбиком
         ctx.strokeStyle = '#4a6b82';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -283,7 +285,7 @@ function drawCertificate() {
         ctx.closePath();
         ctx.fill();
 
-        // 8. Надпись «Выдана» и ФИО
+        // 8. Выдана и ФИО
         ctx.fillStyle = '#333333';
         ctx.font = '24px Georgia, serif';
         ctx.fillText('Выдана', W / 2, 408);
@@ -322,6 +324,7 @@ function drawCertificate() {
     logo.onload = () => renderAll(true);
     logo.onerror = () => renderAll(false);
 }
+
 
 
 
