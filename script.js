@@ -176,43 +176,128 @@ function drawCertificate() {
     const W = canvas.width;
     const H = canvas.height;
 
-    const bg = new Image();
-    bg.src = 'image/cert_ref.png'; // Оставь то расширение (.png или .jpg), которое у тебя сработало
+    const logo = new Image();
+    logo.src = 'image/logo.jpg'; // Поменяй на .jpg, если файл в формате JPG
 
-    bg.onload = function () {
-        // 1. Рисуем исходную грамоту целиком (оставляем герб, заголовок ГРАМОТА, линию и все вензеля)
-        ctx.drawImage(bg, 0, 0, W, H);
+    function renderAll(hasLogo) {
+        // 1. Благородный светло-голубой фон как в твоём макете
+        const bgGrad = ctx.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 750);
+        bgGrad.addColorStop(0, '#f4f9fd');
+        bgGrad.addColorStop(0.6, '#e2eef8');
+        bgGrad.addColorStop(1, '#cbe0f2');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
 
-        // 2. Аккуратно перекрываем ТОЛЬКО область ниже горизонтальной линии (где были старые ФИО, класс и результат)
-        const fillGrad = ctx.createLinearGradient(0, 320, 0, 770);
-        fillGrad.addColorStop(0, '#ddeaf5');
-        fillGrad.addColorStop(0.5, '#d6e6f3');
-        fillGrad.addColorStop(1, '#d1e3f1');
+        // 2. Двойная сине-золотая рамка
+        ctx.strokeStyle = '#1b365d'; // Внешняя тёмно-синяя рамка
+        ctx.lineWidth = 8;
+        ctx.strokeRect(32, 32, W - 64, H - 64);
 
-        ctx.save();
-        ctx.shadowColor = '#d6e6f3';
-        ctx.shadowBlur = 25;
-        ctx.fillStyle = fillGrad;
-        ctx.beginPath();
-        ctx.roundRect(275, 325, 650, 435, 25);
-        ctx.fill();
-        ctx.restore();
+        ctx.strokeStyle = '#c59b27'; // Средняя золотая линия
+        ctx.lineWidth = 2;
+        ctx.strokeRect(46, 46, W - 92, H - 92);
+
+        ctx.strokeStyle = '#4a77a8'; // Внутренняя голубая тонкая рамка
+        ctx.lineWidth = 2;
+        ctx.strokeRect(54, 54, W - 108, H - 108);
+
+        // 3. Аккуратные угловые акценты в сине-золотом стиле
+        const corners = [,
+            [W - 54, 54, -1, 1],
+            [54, H - 54, 1, -1],
+            [W - 54, H - 54, -1, -1]
+        ];
+        corners.forEach(([cx, cy, dx, dy]) => {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(dx, dy);
+
+            ctx.strokeStyle = '#1b365d';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, 75);
+            ctx.quadraticCurveTo(25, 25, 75, 0);
+            ctx.stroke();
+
+            ctx.fillStyle = '#c59b27';
+            ctx.beginPath();
+            ctx.arc(24, 24, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        });
+
+        // 4. Рисуем эмблему сверху строго по кругу (отрезая белые края по бокам картинки)
+        if (hasLogo) {
+            const logoRadius = 64;
+            const logoX = W / 2;
+            const logoY = 105;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(logoX, logoY, logoRadius, 0, Math.PI * 2);
+            ctx.closePath();
+            ctx.clip();
+
+            // Берём квадратную центральную область с эмблемой из исходного изображения
+            const side = Math.min(logo.width, logo.height) * 0.94;
+            const sx = (logo.width - side) / 2;
+            const sy = (logo.height - side) / 2;
+            ctx.drawImage(logo, sx, sy, side, side, logoX - logoRadius, logoY - logoRadius, logoRadius * 2, logoRadius * 2);
+            ctx.restore();
+
+            // Тонкая золотая окантовка вокруг эмблемы
+            ctx.strokeStyle = '#c59b27';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(logoX, logoY, logoRadius, 0, Math.PI * 2);
+            ctx.stroke();
+        }
 
         ctx.textAlign = 'center';
 
-        // 3. Надпись «Выдана» и ФИО участника
-        ctx.fillStyle = '#222222';
+        // 5. Заголовок ГРАМОТА
+        ctx.fillStyle = '#1b365d';
+        ctx.font = 'bold 64px Georgia, serif';
+        ctx.fillText('ГРАМОТА', W / 2, 245);
+
+        // 6. Подзаголовок
+        ctx.fillStyle = '#2c3e50';
+        ctx.font = 'italic 26px Georgia, serif';
+        ctx.fillText('за успешное прохождение краеведческой интернет-викторины', W / 2, 292);
+        ctx.fillText('«Историческая память Сургута»', W / 2, 328);
+
+        // 7. Разделительная линия с золотым ромбиком по центру
+        ctx.strokeStyle = '#4a6b82';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(260, 358);
+        ctx.lineTo(W / 2 - 15, 358);
+        ctx.moveTo(W / 2 + 15, 358);
+        ctx.lineTo(940, 358);
+        ctx.stroke();
+
+        ctx.fillStyle = '#c59b27';
+        ctx.beginPath();
+        ctx.moveTo(W / 2, 352);
+        ctx.lineTo(W / 2 + 6, 358);
+        ctx.lineTo(W / 2, 364);
+        ctx.lineTo(W / 2 - 6, 358);
+        ctx.closePath();
+        ctx.fill();
+
+        // 8. Надпись «Выдана» и ФИО участника
+        ctx.fillStyle = '#333333';
         ctx.font = '24px Georgia, serif';
-        ctx.fillText('Выдана', W / 2, 375);
+        ctx.fillText('Выдана', W / 2, 408);
 
         ctx.fillStyle = '#1b365d';
         ctx.font = 'bold 46px Georgia, serif';
-        ctx.fillText(userData.name, W / 2, 435);
+        ctx.fillText(userData.name, W / 2, 468);
 
-        // 4. Класс и учебное заведение
+        // 9. Класс и учебное заведение
         ctx.fillStyle = '#222222';
         ctx.font = '24px Georgia, serif';
-        let currentY = 485;
+        let currentY = 518;
 
         if (userData.className && userData.className !== '-') {
             ctx.fillText(`Класс: ${userData.className}`, W / 2, currentY);
@@ -222,19 +307,22 @@ function drawCertificate() {
             ctx.fillText(`Учебное заведение: ${userData.school}`, W / 2, currentY);
         }
 
-        // 5. Золотой текст результата
-        ctx.fillStyle = '#c59b27';
+        // 10. Золотой блок результата
+        ctx.fillStyle = '#b8860b';
         ctx.font = 'bold 38px Georgia, serif';
-        ctx.fillText(`Результат: ${score} из ${shuffledQuestions.length}`, W / 2, 625);
+        ctx.fillText(`Результат: ${score} из ${shuffledQuestions.length}`, W / 2, 650);
 
-        // 6. Дата внизу курсивом
+        // 11. Дата внизу курсивом
         const date = new Date().toLocaleDateString('ru-RU', {
             day: 'numeric', month: 'long', year: 'numeric'
         });
-        ctx.fillStyle = '#222222';
+        ctx.fillStyle = '#2c3e50';
         ctx.font = 'italic 22px Georgia, serif';
         ctx.fillText(date, W / 2, 745);
-    };
+    }
+
+    logo.onload = () => renderAll(true);
+    logo.onerror = () => renderAll(false);
 }
 
 
