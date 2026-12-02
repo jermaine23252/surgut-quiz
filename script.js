@@ -177,85 +177,66 @@ function drawCertificate() {
     const H = canvas.height;
 
     const bg = new Image();
-    bg.src = 'image/cert_ref.jpg'; // Если файл в PNG, напиши 'image/cert_ref.png'
+    bg.src = 'image/cert_ref.png'; // Оставь то расширение (.png или .jpg), которое у тебя сработало
 
     bg.onload = function () {
-        // 1. Рисуем исходную картинку (сохраняются рамка, вензеля по углам и логотип сверху)
+        // 1. Рисуем исходную грамоту целиком (оставляем герб, заголовок ГРАМОТА, линию и все вензеля)
         ctx.drawImage(bg, 0, 0, W, H);
 
-        // 2. Аккуратно перекрываем старый текст в центре светло-голубым фоном в тон макета
-        const fillGrad = ctx.createLinearGradient(0, 140, 0, 800);
-        fillGrad.addColorStop(0, '#eef5fa');
-        fillGrad.addColorStop(0.5, '#e2eef7');
-        fillGrad.addColorStop(1, '#dceaf5');
+        // 2. Аккуратно перекрываем ТОЛЬКО область ниже горизонтальной линии (где были старые ФИО, класс и результат)
+        const fillGrad = ctx.createLinearGradient(0, 320, 0, 770);
+        fillGrad.addColorStop(0, '#ddeaf5');
+        fillGrad.addColorStop(0.5, '#d6e6f3');
+        fillGrad.addColorStop(1, '#d1e3f1');
 
+        ctx.save();
+        ctx.shadowColor = '#d6e6f3';
+        ctx.shadowBlur = 25;
         ctx.fillStyle = fillGrad;
         ctx.beginPath();
-        ctx.roundRect(235, 145, 730, 645, 30);
+        ctx.roundRect(275, 325, 650, 435, 25);
         ctx.fill();
-
-        // Мягкое размытие краёв вставки, чтобы переход вообще не был заметен
-        ctx.strokeStyle = 'rgba(226, 238, 247, 0.8)';
-        ctx.lineWidth = 14;
-        ctx.stroke();
+        ctx.restore();
 
         ctx.textAlign = 'center';
 
-        // 3. Заголовок ГРАМОТА
-        ctx.fillStyle = '#1b365d';
-        ctx.font = 'bold 68px Georgia, serif';
-        ctx.fillText('ГРАМОТА', W / 2, 215);
-
-        // 4. Подзаголовок курсивом
-        ctx.fillStyle = '#2c3e50';
-        ctx.font = 'italic 28px Georgia, serif';
-        ctx.fillText('за успешное прохождение теста', W / 2, 265);
-        ctx.fillText('по истории города', W / 2, 302);
-
-        // 5. Тонкая горизонтальная линия
-        ctx.strokeStyle = '#4a6b82';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(280, 335);
-        ctx.lineTo(920, 335);
-        ctx.stroke();
-
-        // 6. Надпись «Выдана» и ФИО участника
+        // 3. Надпись «Выдана» и ФИО участника
         ctx.fillStyle = '#222222';
         ctx.font = '24px Georgia, serif';
-        ctx.fillText('Выдана', W / 2, 385);
+        ctx.fillText('Выдана', W / 2, 375);
 
         ctx.fillStyle = '#1b365d';
         ctx.font = 'bold 46px Georgia, serif';
-        ctx.fillText(userData.name, W / 2, 445);
+        ctx.fillText(userData.name, W / 2, 435);
 
-        // 7. Класс и учебное заведение
+        // 4. Класс и учебное заведение
         ctx.fillStyle = '#222222';
         ctx.font = '24px Georgia, serif';
-        let currentY = 495;
+        let currentY = 485;
 
         if (userData.className && userData.className !== '-') {
             ctx.fillText(`Класс: ${userData.className}`, W / 2, currentY);
-            currentY += 40;
+            currentY += 38;
         }
         if (userData.school && userData.school !== '-') {
             ctx.fillText(`Учебное заведение: ${userData.school}`, W / 2, currentY);
         }
 
-        // 8. Золотой текст результата
+        // 5. Золотой текст результата
         ctx.fillStyle = '#c59b27';
         ctx.font = 'bold 38px Georgia, serif';
-        ctx.fillText(`Результат: ${score} из ${shuffledQuestions.length}`, W / 2, 645);
+        ctx.fillText(`Результат: ${score} из ${shuffledQuestions.length}`, W / 2, 625);
 
-        // 9. Дата внизу курсивом
+        // 6. Дата внизу курсивом
         const date = new Date().toLocaleDateString('ru-RU', {
             day: 'numeric', month: 'long', year: 'numeric'
         });
         ctx.fillStyle = '#222222';
         ctx.font = 'italic 22px Georgia, serif';
-        ctx.fillText(date, W / 2, 770);
+        ctx.fillText(date, W / 2, 745);
     };
 }
+
 
 
 
