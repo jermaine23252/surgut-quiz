@@ -107,15 +107,18 @@ function handleAnswer(selectedIndex, clickedBtn) {
   }
 
     document.getElementById('theory-text').textContent = q.theory;
+    const imagesContainer = document.getElementById('theory-images');
+    imagesContainer.innerHTML = '';
 
-    const theoryImg = document.getElementById('theory-img');
-    if (q.theoryImg) {
-        theoryImg.src = q.theoryImg;
-        theoryImg.classList.remove('hidden');
-    } else {
-        theoryImg.src = '';
-        theoryImg.classList.add('hidden');
+    if (q.theoryImg && q.theoryImg.length > 0) {
+        q.theoryImg.forEach(imgSrc => {
+            const img = document.createElement('img');
+            img.src = imgSrc;
+            img.alt = 'Иллюстрация к ответу';
+            imagesContainer.appendChild(img);
+        });
     }
+
 
     document.getElementById('theory-block').classList.remove('hidden');
     document.getElementById('btn-next').classList.remove('hidden');
@@ -168,71 +171,92 @@ function finishQuiz() {
 // 9. РИСОВАНИЕ ГРАМОТЫ НА CANVAS
 // ================================================================
 function drawCertificate() {
-  const canvas = document.getElementById('certificate-canvas');
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width;
-  const H = canvas.height;
+    const canvas = document.getElementById('certificate-canvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
 
-  const gradient = ctx.createLinearGradient(0, 0, W, H);
-  gradient.addColorStop(0, '#fdfcf7');
-  gradient.addColorStop(1, '#f3ede0');
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, W, H);
+    const bg = new Image();
+    bg.src = 'image/cert_ref.jpg'; // Если файл в PNG, напиши 'image/cert_ref.png'
 
-  ctx.strokeStyle = '#b8860b';
-  ctx.lineWidth = 8;
-  ctx.strokeRect(30, 30, W - 60, H - 60);
+    bg.onload = function () {
+        // 1. Рисуем исходную картинку (сохраняются рамка, вензеля по углам и логотип сверху)
+        ctx.drawImage(bg, 0, 0, W, H);
 
-  ctx.strokeStyle = '#d4af37';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(50, 50, W - 100, H - 100);
+        // 2. Аккуратно перекрываем старый текст в центре светло-голубым фоном в тон макета
+        const fillGrad = ctx.createLinearGradient(0, 140, 0, 800);
+        fillGrad.addColorStop(0, '#eef5fa');
+        fillGrad.addColorStop(0.5, '#e2eef7');
+        fillGrad.addColorStop(1, '#dceaf5');
 
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#1e3c72';
+        ctx.fillStyle = fillGrad;
+        ctx.beginPath();
+        ctx.roundRect(235, 145, 730, 645, 30);
+        ctx.fill();
 
-  ctx.font = 'bold 64px Georgia';
-  ctx.fillText('ГРАМОТА', W / 2, 180);
+        // Мягкое размытие краёв вставки, чтобы переход вообще не был заметен
+        ctx.strokeStyle = 'rgba(226, 238, 247, 0.8)';
+        ctx.lineWidth = 14;
+        ctx.stroke();
 
-  ctx.font = 'italic 26px Georgia';
-  ctx.fillStyle = '#7a6a4d';
-  ctx.fillText('за успешное прохождение теста', W / 2, 240);
-  ctx.fillText('по истории города', W / 2, 280);
+        ctx.textAlign = 'center';
 
-  ctx.strokeStyle = '#d4af37';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(300, 320);
-  ctx.lineTo(900, 320);
-  ctx.stroke();
+        // 3. Заголовок ГРАМОТА
+        ctx.fillStyle = '#1b365d';
+        ctx.font = 'bold 68px Georgia, serif';
+        ctx.fillText('ГРАМОТА', W / 2, 215);
 
-  ctx.fillStyle = '#444';
-  ctx.font = '24px Georgia';
-  ctx.fillText('Выдана', W / 2, 380);
+        // 4. Подзаголовок курсивом
+        ctx.fillStyle = '#2c3e50';
+        ctx.font = 'italic 28px Georgia, serif';
+        ctx.fillText('за успешное прохождение теста', W / 2, 265);
+        ctx.fillText('по истории города', W / 2, 302);
 
-  ctx.fillStyle = '#1e3c72';
-  ctx.font = 'bold 44px Georgia';
-  ctx.fillText(userData.name, W / 2, 445);
+        // 5. Тонкая горизонтальная линия
+        ctx.strokeStyle = '#4a6b82';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(280, 335);
+        ctx.lineTo(920, 335);
+        ctx.stroke();
 
-  ctx.fillStyle = '#555';
-  ctx.font = '22px Georgia';
-  if (userData.className !== '—') {
-    ctx.fillText(`Класс: ${userData.className}`, W / 2, 500);
-  }
-  if (userData.school !== '—') {
-    ctx.fillText(`Учебное заведение: ${userData.school}`, W / 2, 540);
-  }
+        // 6. Надпись «Выдана» и ФИО участника
+        ctx.fillStyle = '#222222';
+        ctx.font = '24px Georgia, serif';
+        ctx.fillText('Выдана', W / 2, 385);
 
-  ctx.fillStyle = '#b8860b';
-  ctx.font = 'bold 36px Georgia';
-  ctx.fillText(`Результат: ${score} из ${shuffledQuestions.length}`, W / 2, 630);
+        ctx.fillStyle = '#1b365d';
+        ctx.font = 'bold 46px Georgia, serif';
+        ctx.fillText(userData.name, W / 2, 445);
 
-  const date = new Date().toLocaleDateString('ru-RU', {
-    day: 'numeric', month: 'long', year: 'numeric'
-  });
-  ctx.fillStyle = '#7a6a4d';
-  ctx.font = 'italic 20px Georgia';
-  ctx.fillText(date, W / 2, 760);
+        // 7. Класс и учебное заведение
+        ctx.fillStyle = '#222222';
+        ctx.font = '24px Georgia, serif';
+        let currentY = 495;
+
+        if (userData.className && userData.className !== '-') {
+            ctx.fillText(`Класс: ${userData.className}`, W / 2, currentY);
+            currentY += 40;
+        }
+        if (userData.school && userData.school !== '-') {
+            ctx.fillText(`Учебное заведение: ${userData.school}`, W / 2, currentY);
+        }
+
+        // 8. Золотой текст результата
+        ctx.fillStyle = '#c59b27';
+        ctx.font = 'bold 38px Georgia, serif';
+        ctx.fillText(`Результат: ${score} из ${shuffledQuestions.length}`, W / 2, 645);
+
+        // 9. Дата внизу курсивом
+        const date = new Date().toLocaleDateString('ru-RU', {
+            day: 'numeric', month: 'long', year: 'numeric'
+        });
+        ctx.fillStyle = '#222222';
+        ctx.font = 'italic 22px Georgia, serif';
+        ctx.fillText(date, W / 2, 770);
+    };
 }
+
 
 
 // ================================================================
