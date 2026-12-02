@@ -172,158 +172,158 @@ function finishQuiz() {
 // ================================================================
 function drawCertificate() {
     const canvas = document.getElementById('certificate-canvas');
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const W = canvas.width;
-    const H = canvas.height;
+    const W = canvas.width || 1200;
+    const H = canvas.height || 850;
+    canvas.width = W;
+    canvas.height = H;
 
-    const logo = new Image();
-    logo.src = 'image/logo.jpeg';
+    // 1. Светло-голубой градиентный фон
+    const bgGrad = ctx.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 750);
+    bgGrad.addColorStop(0, '#f4f9fd');
+    bgGrad.addColorStop(0.6, '#e2eef8');
+    bgGrad.addColorStop(1, '#cbe0f2');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
 
-    function renderAll(hasLogo) {
-        // 1. Светло-голубой градиентный фон
-        const bgGrad = ctx.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 750);
-        bgGrad.addColorStop(0, '#f4f9fd');
-        bgGrad.addColorStop(0.6, '#e2eef8');
-        bgGrad.addColorStop(1, '#cbe0f2');
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, W, H);
+    // 2. Двойная сине-золотая рамка
+    ctx.strokeStyle = '#1b365d';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(32, 32, W - 64, H - 64);
 
-        // 2. Двойная сине-золотая рамка
+    ctx.strokeStyle = '#c59b27';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(46, 46, W - 92, H - 92);
+
+    ctx.strokeStyle = '#4a77a8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(54, 54, W - 108, H - 108);
+
+    // 3. Угловые акценты
+    const corners = [
+        { cx: 54, cy: 54, dx: 1, dy: 1 },
+        { cx: W - 54, cy: 54, dx: -1, dy: 1 },
+        { cx: 54, cy: H - 54, dx: 1, dy: -1 },
+        { cx: W - 54, cy: H - 54, dx: -1, dy: -1 }
+    ];
+    corners.forEach(item => {
+        ctx.save();
+        ctx.translate(item.cx, item.cy);
+        ctx.scale(item.dx, item.dy);
         ctx.strokeStyle = '#1b365d';
-        ctx.lineWidth = 8;
-        ctx.strokeRect(32, 32, W - 64, H - 64);
-
-        ctx.strokeStyle = '#c59b27';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(46, 46, W - 92, H - 92);
-
-        ctx.strokeStyle = '#4a77a8';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(54, 54, W - 108, H - 108);
-
-        // 3. Угловые декоративные акценты
-        const corners = [
-            { cx: 54, cy: 54, dx: 1, dy: 1 },
-            { cx: W - 54, cy: 54, dx: -1, dy: 1 },
-            { cx: 54, cy: H - 54, dx: 1, dy: -1 },
-            { cx: W - 54, cy: H - 54, dx: -1, dy: -1 }
-        ];
-
-        corners.forEach(item => {
-            ctx.save();
-            ctx.translate(item.cx, item.cy);
-            ctx.scale(item.dx, item.dy);
-
-            ctx.strokeStyle = '#1b365d';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(0, 75);
-            ctx.quadraticCurveTo(25, 25, 75, 0);
-            ctx.stroke();
-
-            ctx.fillStyle = '#c59b27';
-            ctx.beginPath();
-            ctx.arc(24, 24, 6, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-        });
-
-        // 4. Эмблема сверху в круглой золотой рамке
-        if (hasLogo) {
-            const logoRadius = 64;
-            const logoX = W / 2;
-            const logoY = 105;
-
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(logoX, logoY, logoRadius, 0, Math.PI * 2);
-            ctx.closePath();
-            ctx.clip();
-
-            const side = Math.min(logo.width, logo.height) * 0.94;
-            const sx = (logo.width - side) / 2;
-            const sy = (logo.height - side) / 2;
-            ctx.drawImage(logo, sx, sy, side, side, logoX - logoRadius, logoY - logoRadius, logoRadius * 2, logoRadius * 2);
-            ctx.restore();
-
-            ctx.strokeStyle = '#c59b27';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.arc(logoX, logoY, logoRadius, 0, Math.PI * 2);
-            ctx.stroke();
-        }
-
-        ctx.textAlign = 'center';
-
-        // 5. Заголовок ГРАМОТА
-        ctx.fillStyle = '#1b365d';
-        ctx.font = 'bold 64px Georgia, serif';
-        ctx.fillText('ГРАМОТА', W / 2, 245);
-
-        // 6. Подзаголовок
-        ctx.fillStyle = '#2c3e50';
-        ctx.font = 'italic 26px Georgia, serif';
-        ctx.fillText('за успешное прохождение краеведческой интернет-викторины', W / 2, 292);
-        ctx.fillText('«Историческая память Сургута»', W / 2, 328);
-
-        // 7. Линия с ромбиком
-        ctx.strokeStyle = '#4a6b82';
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(260, 358);
-        ctx.lineTo(W / 2 - 15, 358);
-        ctx.moveTo(W / 2 + 15, 358);
-        ctx.lineTo(940, 358);
+        ctx.moveTo(0, 75);
+        ctx.quadraticCurveTo(25, 25, 75, 0);
         ctx.stroke();
-
         ctx.fillStyle = '#c59b27';
         ctx.beginPath();
-        ctx.moveTo(W / 2, 352);
-        ctx.lineTo(W / 2 + 6, 358);
-        ctx.lineTo(W / 2, 364);
-        ctx.lineTo(W / 2 - 6, 358);
-        ctx.closePath();
+        ctx.arc(24, 24, 6, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
+    });
 
-        // 8. Выдана и ФИО
-        ctx.fillStyle = '#333333';
-        ctx.font = '24px Georgia, serif';
-        ctx.fillText('Выдана', W / 2, 408);
+    ctx.textAlign = 'center';
 
-        ctx.fillStyle = '#1b365d';
-        ctx.font = 'bold 46px Georgia, serif';
-        ctx.fillText(userData.name, W / 2, 468);
+    // 4. Заголовок и текст
+    ctx.fillStyle = '#1b365d';
+    ctx.font = 'bold 64px Georgia, serif';
+    ctx.fillText('ГРАМОТА', W / 2, 245);
 
-        // 9. Класс и школа
-        ctx.fillStyle = '#222222';
-        ctx.font = '24px Georgia, serif';
-        let currentY = 518;
+    ctx.fillStyle = '#2c3e50';
+    ctx.font = 'italic 26px Georgia, serif';
+    ctx.fillText('за успешное прохождение краеведческой интернет-викторины', W / 2, 292);
+    ctx.fillText('«Историческая память Сургута»', W / 2, 328);
 
-        if (userData.className && userData.className !== '-') {
-            ctx.fillText(`Класс: ${userData.className}`, W / 2, currentY);
-            currentY += 38;
-        }
-        if (userData.school && userData.school !== '-') {
-            ctx.fillText(`Учебное заведение: ${userData.school}`, W / 2, currentY);
-        }
+    ctx.strokeStyle = '#4a6b82';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(260, 358);
+    ctx.lineTo(W / 2 - 15, 358);
+    ctx.moveTo(W / 2 + 15, 358);
+    ctx.lineTo(940, 358);
+    ctx.stroke();
 
-        // 10. Результат
-        ctx.fillStyle = '#b8860b';
-        ctx.font = 'bold 38px Georgia, serif';
-        ctx.fillText(`Результат: ${score} из ${shuffledQuestions.length}`, W / 2, 650);
+    ctx.fillStyle = '#c59b27';
+    ctx.beginPath();
+    ctx.moveTo(W / 2, 352);
+    ctx.lineTo(W / 2 + 6, 358);
+    ctx.lineTo(W / 2, 364);
+    ctx.lineTo(W / 2 - 6, 358);
+    ctx.closePath();
+    ctx.fill();
 
-        // 11. Дата
-        const date = new Date().toLocaleDateString('ru-RU', {
-            day: 'numeric', month: 'long', year: 'numeric'
-        });
-        ctx.fillStyle = '#2c3e50';
-        ctx.font = 'italic 22px Georgia, serif';
-        ctx.fillText(date, W / 2, 745);
+    const name = (typeof userData !== 'undefined' && userData.name) ? userData.name : 'Участник';
+    const cls = (typeof userData !== 'undefined' && userData.className) ? userData.className : '-';
+    const sch = (typeof userData !== 'undefined' && userData.school) ? userData.school : '-';
+    const sc = (typeof score !== 'undefined') ? score : 0;
+    const total = (typeof shuffledQuestions !== 'undefined') ? shuffledQuestions.length : 0;
+
+    ctx.fillStyle = '#333333';
+    ctx.font = '24px Georgia, serif';
+    ctx.fillText('Выдана', W / 2, 408);
+
+    ctx.fillStyle = '#1b365d';
+    ctx.font = 'bold 46px Georgia, serif';
+    ctx.fillText(name, W / 2, 468);
+
+    ctx.fillStyle = '#222222';
+    ctx.font = '24px Georgia, serif';
+    let currentY = 518;
+    if (cls !== '-') {
+        ctx.fillText(`Класс: ${cls}`, W / 2, currentY);
+        currentY += 38;
+    }
+    if (sch !== '-') {
+        ctx.fillText(`Учебное заведение: ${sch}`, W / 2, currentY);
     }
 
-    logo.onload = () => renderAll(true);
-    logo.onerror = () => renderAll(false);
+    ctx.fillStyle = '#b8860b';
+    ctx.font = 'bold 38px Georgia, serif';
+    ctx.fillText(`Результат: ${sc} из ${total}`, W / 2, 650);
+
+    const date = new Date().toLocaleDateString('ru-RU', {
+        day: 'numeric', month: 'long', year: 'numeric'
+    });
+    ctx.fillStyle = '#2c3e50';
+    ctx.font = 'italic 22px Georgia, serif';
+    ctx.fillText(date, W / 2, 745);
+
+    // 5. Накладываем логотип сверху, если он есть
+    const logo = new Image();
+    logo.src = 'image/logo.jpeg';
+    logo.onload = () => {
+        const logoRadius = 64;
+        const logoX = W / 2;
+        const logoY = 105;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(logoX, logoY, logoRadius, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        const side = Math.min(logo.width, logo.height) * 0.94;
+        const sx = (logo.width - side) / 2;
+        const sy = (logo.height - side) / 2;
+        ctx.drawImage(logo, sx, sy, side, side, logoX - logoRadius, logoY - logoRadius, logoRadius * 2, logoRadius * 2);
+        ctx.restore();
+
+        ctx.strokeStyle = '#c59b27';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(logoX, logoY, logoRadius, 0, Math.PI * 2);
+        ctx.stroke();
+    };
 }
+
+document.getElementById('btn-download').addEventListener('click', () => {
+    const canvas = document.getElementById('certificate-canvas');
+    const link = document.createElement('a');
+    link.download = `Грамота_${userData.name || 'участника'}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+});
+
 
 
 
